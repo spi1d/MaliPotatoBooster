@@ -1,3 +1,4 @@
+
 name: Build Mali Potato Booster
 
 on:
@@ -12,7 +13,13 @@ jobs:
         run: |
           curl -L "https://raw.githubusercontent.com/spi1d/MaliPotatoBooster/main/MaliPotatoBooster_GitHub_Ready.zip" -o project.zip
           unzip -q project.zip -d project
-          rsync -a --exclude='.github/' project/ ./
+          PROJECT_DIR="$(find project -type f -name build.gradle -print -quit | xargs -r dirname)"
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "ERROR: build.gradle not found in ZIP"
+            find project -maxdepth 5 -type f
+            exit 1
+          fi
+          rsync -a --exclude='.github/' "$PROJECT_DIR"/ ./
           sed -i 's/JavaLanguageVersion.of(21)/JavaLanguageVersion.of(25)/' build.gradle
 
       - name: Set up Java 25
